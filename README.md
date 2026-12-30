@@ -16,7 +16,9 @@ Annotation is a browser-based tool for organizing image datasets, drawing boundi
 - Inspect normalized box coordinates and delete selected annotations.
 - Undo the most recent annotation changes with `Ctrl/⌘ + Z`.
 - Export a COCO-style JSON document or a YOLO dataset ZIP with images, per-image labels, and a `data.yaml` manifest.
-- Responsive workspace with dataset summary and keyboard shortcuts.\n- Paper review workspace with PDF/image previews, student and exam details, editable question-wise marks, feedback, totals, and JSON/CSV exports.\n- Local draft autosave for paper-review metadata and marks in browser storage.
+- Responsive workspace with dataset summary and keyboard shortcuts.
+- Paper review workspace with PDF/image previews, student and exam details, editable question-wise marks, feedback, totals, and JSON/CSV exports.
+- Local draft autosave for paper-review metadata and marks in browser storage.
 - Local-first processing: images and annotations are saved in this browser using IndexedDB and restored on return.
 
 ## Quick start
