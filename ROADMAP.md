@@ -10,7 +10,7 @@ This roadmap describes possible development priorities. Items are not commitment
 - [x] Basic COCO JSON export
 - [x] Normalized YOLO bounding-box export
 - [x] Local-first processing without an application backend
-- [ ] Automated unit and browser interaction tests
+- [ ] Automated unit and browser interaction tests\n- [x] Initial examiner-led paper review workspace (PDF/image preview, question marks, feedback, draft export)
 - [x] Durable local project persistence (IndexedDB)
 
 ## Next: annotation quality
@@ -29,7 +29,7 @@ This roadmap describes possible development priorities. Items are not commitment
 - [ ] Export validation reports and empty-label handling
 - [ ] Dataset statistics and class distribution
 
-## Later: collaboration and scale
+## Later: examiner workflow expansion\n\n- [ ] Multi-student examination batches and queue management\n- [ ] Approved question schemes and reusable marking rubrics\n- [ ] OCR with examiner-verified transcription\n- [ ] Human-approved AI grading suggestions\n- [ ] Evaluation moderation, audit history, and institutional roles\n- [ ] Printable evaluation reports and secure result publication\n\n## Later: collaboration and scale
 
 - [ ] Optional project format with versioned schema
 - [ ] Large-dataset performance improvements
