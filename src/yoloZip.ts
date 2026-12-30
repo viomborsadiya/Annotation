@@ -115,23 +115,25 @@ export async function createYoloDatasetZip(
   }
 
   const entries: ArchiveEntry[] = []
-  const usedNames = new Set<string>()
+  // Label files are named after the image stem, and YOLO tools pair an image with its label by
+  // stem, so stems (not full filenames) must be unique, ignoring case for Windows and macOS.
+  const usedStems = new Set<string>()
   const classIds = new Map(labels.map((label, index) => [label.id, index]))
 
   for (let index = 0; index < images.length; index += 1) {
     const image = images[index]
-    const stem = safeStem(image.name)
+    const baseStem = safeStem(image.name)
     const extension = imageExtension(image)
-    let filename = `${stem}.${extension}`
+    let stem = baseStem
     let suffix = 2
-    while (usedNames.has(filename.toLowerCase())) {
-      filename = `${stem}_${suffix}.${extension}`
+    while (usedStems.has(stem.toLowerCase())) {
+      stem = `${baseStem}_${suffix}`
       suffix += 1
     }
-    usedNames.add(filename.toLowerCase())
+    usedStems.add(stem.toLowerCase())
 
     const split = validationIndexes.has(index) ? 'val' : 'train'
-    entries.push({ name: `images/${split}/${filename}`, data: await imageBytes(image.src) })
+    entries.push({ name: `images/${split}/${stem}.${extension}`, data: await imageBytes(image.src) })
 
     const rows = annotations
       .filter((annotation) => annotation.imageId === image.id && classIds.has(annotation.labelId))
@@ -141,7 +143,7 @@ export async function createYoloDatasetZip(
         const centerY = annotation.y + annotation.height / 2
         return `${classId} ${centerX.toFixed(6)} ${centerY.toFixed(6)} ${annotation.width.toFixed(6)} ${annotation.height.toFixed(6)}`
       })
-    entries.push({ name: `labels/${split}/${safeStem(filename)}.txt`, data: encoder.encode(rows.length ? `${rows.join('\n')}\n` : '') })
+    entries.push({ name: `labels/${split}/${stem}.txt`, data: encoder.encode(rows.length ? `${rows.join('\n')}\n` : '') })
   }
 
   const yaml = [
