@@ -46,7 +46,8 @@ function App() {
   const [annotations, setAnnotations] = useState<Annotation[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [activeLabelId, setActiveLabelId] = useState(starterLabels[0].id)
-  const [draft, setDraft] = useState<{ start: Point; end: Point } | null>(null)
+  // hitId is the box under the pointer when the drag started, selected if the drag turns out to be a click.
+  const [draft, setDraft] = useState<{ start: Point; end: Point; hitId: string | null } | null>(null)
   const [history, setHistory] = useState<Annotation[][]>([])
   const [newLabel, setNewLabel] = useState('')
   const [notice, setNotice] = useState('')
@@ -169,11 +170,11 @@ function App() {
 
   function startDrawing(event: ReactPointerEvent<HTMLDivElement>) {
     if (!activeImage || !activeLabel) return
-    if ((event.target as HTMLElement).closest('[data-annotation]')) return
+    // Start a draft even on top of an existing box, so nested and overlapping boxes can be drawn.
+    const hitId = (event.target as HTMLElement).closest<HTMLElement>('[data-annotation-id]')?.dataset.annotationId ?? null
     event.currentTarget.setPointerCapture(event.pointerId)
     const point = pointFromEvent(event)
-    setSelectedId(null)
-    setDraft({ start: point, end: point })
+    setDraft({ start: point, end: point, hitId })
   }
 
   function moveDrawing(event: ReactPointerEvent<HTMLDivElement>) {
@@ -188,7 +189,11 @@ function App() {
     const width = Math.abs(draft.end.x - draft.start.x)
     const height = Math.abs(draft.end.y - draft.start.y)
     setDraft(null)
-    if (width < 0.006 || height < 0.006) return
+    if (width < 0.006 || height < 0.006) {
+      // Too small for a box, so it was a click: select the box it landed on, or clear the selection.
+      setSelectedId(draft.hitId)
+      return
+    }
     const next: Annotation = { id: uid(), imageId: activeImage.id, labelId: activeLabel.id, x, y, width, height }
     commit([...annotations, next])
     setSelectedId(next.id)
@@ -339,7 +344,8 @@ function App() {
                   const label = labels.find((entry) => entry.id === item.labelId)
                   if (!label) return null
                   const style: CSSProperties = { left: `${item.x * 100}%`, top: `${item.y * 100}%`, width: `${item.width * 100}%`, height: `${item.height * 100}%`, borderColor: label.color, '--box-color': label.color } as CSSProperties
-                  return <button type="button" data-annotation="true" key={item.id} className={`annotation-box ${selectedId === item.id ? 'selected' : ''}`} style={style} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); setSelectedId(item.id) }} aria-label={`${label.name} annotation`}><span className="annotation-tag" style={{ background: label.color }}>{label.name}</span></button>
+                  // Pointer clicks select through finishDrawing; onClick handles only Enter and Space (detail 0).
+                  return <button type="button" data-annotation-id={item.id} key={item.id} className={`annotation-box ${selectedId === item.id ? 'selected' : ''}`} style={style} onClick={(event) => { if (event.detail === 0) setSelectedId(item.id) }} aria-label={`${label.name} annotation`}><span className="annotation-tag" style={{ background: label.color }}>{label.name}</span></button>
                 })}
                 {draftBox && <div className="annotation-box draft-box" style={{ left: `${draftBox.left}%`, top: `${draftBox.top}%`, width: `${draftBox.width}%`, height: `${draftBox.height}%`, borderColor: activeLabel.color }} />}
               </div>
