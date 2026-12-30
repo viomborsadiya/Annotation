@@ -136,17 +136,29 @@ function App() {
   })
 
   async function handleFiles(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files ?? []).filter((file) => file.type.startsWith('image/'))
-    if (!files.length) return
-    try {
-      const loaded = await Promise.all(files.map(readImage))
-      setImages((current) => [...current, ...loaded])
-      setActiveImageId((current) => current ?? loaded[0].id)
-      setNotice(`Added ${loaded.length} image${loaded.length === 1 ? '' : 's'} to this session`)
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'Unable to load image')
+    const input = event.target
+    const picked = Array.from(input.files ?? [])
+    // Reset first, so picking the same files again still fires a change event.
+    input.value = ''
+    if (!picked.length) return
+    const files = picked.filter((file) => file.type.startsWith('image/'))
+    if (!files.length) {
+      setNotice('None of the selected files are images')
+      return
     }
-    event.target.value = ''
+    // Read each file on its own, so one unreadable file doesn't drop the rest.
+    const results = await Promise.allSettled(files.map(readImage))
+    const loaded = results.flatMap((result) => result.status === 'fulfilled' ? [result.value] : [])
+    const failed = files.filter((_, index) => results[index].status === 'rejected').map((file) => file.name)
+    const failedNote = failed.length ? `Could not read ${failed.join(', ')}` : ''
+    if (!loaded.length) {
+      setNotice(failedNote)
+      return
+    }
+    setImages((current) => [...current, ...loaded])
+    setActiveImageId((current) => current ?? loaded[0].id)
+    const addedNote = `Added ${loaded.length} image${loaded.length === 1 ? '' : 's'} to this session`
+    setNotice(failedNote ? `${addedNote}. ${failedNote}` : addedNote)
   }
 
   function pointFromEvent(event: ReactPointerEvent<HTMLDivElement>): Point {
