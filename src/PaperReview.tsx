@@ -48,12 +48,10 @@ export default function PaperReview({ onBack }: { onBack: () => void }) {
     return () => window.clearTimeout(timer)
   }, [draft])
 
-  useEffect(() => () => files.forEach((file) => URL.revokeObjectURL(file.url)), [files])
 
   const total = useMemo(() => draft.questions.reduce((sum, question) => sum + question.marks, 0), [draft.questions])
   const maximum = useMemo(() => draft.questions.reduce((sum, question) => sum + question.maxMarks, 0), [draft.questions])
   const activeFile = files.find((file) => file.id === activeFileId) ?? files[0] ?? null
-  const activeQuestion = draft.questions.find((question) => question.id === activeQuestionId) ?? null
 
   function updateQuestion(id: string, patch: Partial<Question>) {
     setDraft((current) => ({ ...current, questions: current.questions.map((question) => question.id === id ? { ...question, ...patch } : question) }))
