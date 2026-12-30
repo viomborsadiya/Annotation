@@ -231,7 +231,7 @@ function App() {
           image_id: imageIds.get(item.imageId),
           category_id: categoryIds.get(item.labelId),
           bbox: image ? [item.x * image.width, item.y * image.height, item.width * image.width, item.height * image.height] : [],
-          area: image ? item.width * image.height * image.width * image.height : 0,
+          area: image ? item.width * image.width * item.height * image.height : 0,
           segmentation: [],
           iscrowd: 0,
         }
