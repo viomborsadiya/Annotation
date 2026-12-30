@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ChangeEvent, PointerEvent as ReactPointerEvent } from 'react'
 import './App.css'
+import PaperReview from './PaperReview'
 import { loadProject, saveProject } from './storage'
 import type { Annotation, DatasetImage, LabelClass } from './types'
 import { createYoloDatasetZip } from './yoloZip'
@@ -40,6 +41,7 @@ function downloadFile(name: string, contents: string, type = 'application/json')
 }
 
 function App() {
+  const [workspaceMode, setWorkspaceMode] = useState<'annotate' | 'review'>('annotate')
   const [images, setImages] = useState<DatasetImage[]>([])
   const [activeImageId, setActiveImageId] = useState<string | null>(null)
   const [labels, setLabels] = useState<LabelClass[]>(starterLabels)
@@ -248,12 +250,17 @@ function App() {
     height: Math.abs(draft.end.y - draft.start.y) * 100,
   } : null
 
+  if (workspaceMode === 'review') {
+    return <PaperReview onBack={() => setWorkspaceMode('annotate')} />
+  }
+
   return (
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#" aria-label="Annotation home"><span className="brand-mark">A</span><span>annotation<span className="brand-dot">.</span></span></a>
         <div className="topbar-center"><span className="status-dot" /> {storageStatus === 'loading' ? 'Restoring workspace' : storageStatus === 'saving' ? 'Saving locally' : storageStatus === 'error' ? 'Local save unavailable' : 'Saved locally'} <span className="topbar-divider">/</span> <span>{images.length} images</span></div>
         <div className="topbar-actions">
+          <button className="button button-quiet" onClick={() => setWorkspaceMode('review')}>Paper review</button>
           <button className="button button-quiet" onClick={undo} disabled={!history.length} title="Undo (Ctrl+Z)">↶ <span>Undo</span></button>
           <button className="button button-primary" onClick={exportCoco} disabled={!images.length}>Export dataset <span aria-hidden="true">↗</span></button>
         </div>
